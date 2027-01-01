@@ -1,0 +1,13 @@
+const t=require('node:test'),a=require('node:assert'),B=require('../docs/score.js');
+const r=(winner,cards,sf,quads)=>({winner,cards,sf:sf||cards.map(()=>0),quads:quads||cards.map(()=>0)});
+t('agreed example',()=>a.deepEqual(B.round(r(0,[0,5,4,13])),[48,28,32,-108]));
+t('tiers',()=>a.deepEqual([1,9,10,12,13].map(n=>B.value(n)),[1,9,20,24,39]));
+t('heads up 13',()=>a.deepEqual(B.round(r(0,[0,13])),[39,-39]));
+t('bonuses',()=>{const z=[0,1,1,1];const base=B.round(r(0,z));
+ a.deepEqual(B.round(r(0,z,[1,0,0,0])).map((x,i)=>x-base[i]),[30,-10,-10,-10]);
+ a.deepEqual(B.round(r(0,z,null,[0,1,0,0])).map((x,i)=>x-base[i]),[-5,15,-5,-5]);});
+t('always zero, and matches pair by pair settling',()=>{for(let k=0;k<5000;k++){const R=m=>Math.floor(Math.random()*m),n=2+R(3),w=R(n);
+ const x=r(w,Array.from({length:n},(_,i)=>i===w?0:1+R(13)),Array.from({length:n},()=>R(3)),Array.from({length:n},()=>R(3)));
+ const e=Array(n).fill(0),v=x.cards.map(c=>B.value(c));
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j)e[i]+=v[j]-v[i]+10*(x.sf[i]-x.sf[j])+5*(x.quads[i]-x.quads[j]);
+ const got=B.round(x);a.deepEqual(got,e);a.equal(got.reduce((p,q)=>p+q,0),0);}});
